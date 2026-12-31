@@ -17,6 +17,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check": "npm run typecheck && npm test && npm run build",
+    "bundle": "node scripts/bundle.mjs",
+    "try-install": "node scripts/try-install.mjs",
     "prepublishOnly": "npm run check"
   },
   "dependencies": { "zlayer-sdk": "0.1.0" },

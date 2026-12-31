@@ -1,11 +1,10 @@
-# Puts a release on npm without a stored token: npm trusts this workflow through GitHub's OIDC.
-# The tag sdk-vX.Y.Z stands for zlayer-sdk, and vX.Y.Z for zlayer-cli. What it stages can be installed only after a
-# maintainer has approved it on npmjs.com with a second factor. zlayer-sdk goes first, since zlayer-cli needs it.
+# A tag vX.Y.Z on main becomes a release: the command with the SDK inside it, the SDK on its own, the installer and their
+# checksums. zlayer.run/install.sh leads to the installer of the newest release.
 name: Release
 
 on:
   push:
-    tags: ["v*", "sdk-v*"]
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -14,12 +13,10 @@ concurrency:
   group: release-${{ github.ref }}
 
 jobs:
-  stage:
+  release:
     runs-on: ubuntu-latest
-    environment: npm
     permissions:
-      contents: read
-      id-token: write
+      contents: write
     steps:
       - uses: actions/checkout@v5
         with:
@@ -28,31 +25,24 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
-      # Staged releases need npm 11.15 or newer.
-      - run: npm install --global npm@11.21.3
 
-      - name: Find the package of the tag
-        id: package
+      - name: See that the tag is the version, and on main
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          case "$TAG" in
-            sdk-v*) dir=sdk; want="${TAG#sdk-v}" ;;
-            v*) dir=.; want="${TAG#v}" ;;
-          esac
-          have=$(node -p "require('./$dir/package.json').version")
-          if [ "$have" != "$want" ]; then echo "$TAG is not the version in $dir/package.json, which is $have."; exit 1; fi
+          have=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "v$have" ]; then echo "$TAG is not the version in package.json, which is $have."; exit 1; fi
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then echo "$TAG is not on main."; exit 1; fi
-          echo "dir=$dir" >> "$GITHUB_OUTPUT"
-
-      - name: See that npm has the SDK that the command needs
-        if: steps.package.outputs.dir == '.'
-        run: |
-          sdk=$(node -p "require('./package.json').dependencies['zlayer-sdk']")
-          npm view "zlayer-sdk@$sdk" version | grep -qx "$sdk" || { echo "Release zlayer-sdk $sdk first."; exit 1; }
 
       - run: npm ci
       - run: npm run check
-      - run: npm stage publish .
-        working-directory: ${{ steps.package.outputs.dir }}
+      - run: npm run bundle
+      - run: npm run try-install
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          printf 'Install it, or bring it up to date, on macOS and Linux:\n\n```bash\ncurl -fsSL https://zlayer.run/install.sh | sh\n```\n\nWhat changed is in the [changelog](https://docs.zlayer.run/changelog).\n' > notes.md
+          gh release create "$TAG" release/* --repo "$GITHUB_REPOSITORY" --title "zlayer ${TAG#v}" --notes-file notes.md

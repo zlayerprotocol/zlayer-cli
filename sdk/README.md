@@ -2,10 +2,11 @@
 
 TypeScript client for the ZeroLayer API. It speaks three formats, streams, retries what a retry can fix, and can mask private values on your own machine before a request leaves it. It has no dependencies.
 
-It is in testing and not on npm yet. Until it is, build it in a clone of [this repository](https://github.com/zlayerprotocol/zlayer-cli) with `npm install` and `npm run build`, then install its folder in your project:
+It is part of each [release](https://github.com/zlayerprotocol/zlayer-cli/releases) and not on npm yet. Save its file in your project and install it from there:
 
 ```bash
-npm install ../zlayer-cli/sdk
+curl -fsSLO https://github.com/zlayerprotocol/zlayer-cli/releases/download/v0.1.0/zlayer-sdk-0.1.0.tgz
+npm install ./zlayer-sdk-0.1.0.tgz
 ```
 
 Needs Node.js 20.12 or newer, and a key from [space.zlayer.run](https://space.zlayer.run) in `ZLAYER_API_KEY`.

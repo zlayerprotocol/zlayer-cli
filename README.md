@@ -6,15 +6,13 @@ This repository holds two packages: the command `zlayer`, and [`zlayer-sdk`](sdk
 
 ## Install
 
-Both are in testing and not on npm yet. Until they are, build the command from its source, with Node.js 22.12 or newer:
-
 ```bash
-git clone https://github.com/zlayerprotocol/zlayer-cli.git
-cd zlayer-cli
-npm install
-npm run build
-npm link
+curl -fsSL https://zlayer.run/install.sh | sh
 ```
+
+On macOS and Linux, with Node.js 22.12 or newer. [The script](install.sh) takes the newest [release](https://github.com/zlayerprotocol/zlayer-cli/releases), compares its checksum, unpacks it in `~/.local/share/zlayer` and links `zlayer` in a folder of your `PATH`. It needs no password and installs nothing else.
+
+Run the same line to update. To remove it, run `zlayer logout`, then delete that folder and the link that `which zlayer` shows.
 
 ## Start
 
@@ -115,6 +113,8 @@ npm install
 npm run check
 ```
 
-`npm run check` runs the type check, the tests and the build. The tests need no account and send nothing over the network. A push to `main` runs them on Node.js 22 and 24.
+`npm run check` runs the type check, the tests and the build. The tests need no account and send nothing over the network. A push to `main` runs them on Node.js 22 and 24, and tries the installer on Linux and macOS.
+
+To release, set the same version in `package.json`, for `zlayer-sdk` in its dependencies, and in `sdk/package.json`, then push the tag `vX.Y.Z`. `npm run bundle` makes the files of a release, and `npm run try-install` installs them as a new user would.
 
 The documentation of ZeroLayer is at [docs.zlayer.run](https://docs.zlayer.run). The code is under the [MIT licence](LICENSE).
