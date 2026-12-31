@@ -1,0 +1,45 @@
+{
+  "name": "zlayer-sdk",
+  "version": "0.1.0",
+  "description": "Typed TypeScript client for ZeroLayer, with optional masking of private data on your own machine before a request leaves it.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "zlayer-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./mask": {
+      "zlayer-source": "./src/mask/index.ts",
+      "types": "./dist/mask/index.d.ts",
+      "default": "./dist/mask/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20.12"
+  },
+  "homepage": "https://docs.zlayer.run",
+  "repository": { "type": "git", "url": "git+https://github.com/zlayerprotocol/zlayer-cli.git", "directory": "sdk" },
+  "bugs": "https://github.com/zlayerprotocol/zlayer-cli/issues",
+  "keywords": [
+    "zerolayer",
+    "llm",
+    "inference",
+    "openai-compatible",
+    "privacy",
+    "masking",
+    "x-layer"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "zlayer-cli",
+  "version": "0.1.0",
+  "description": "ZeroLayer in the terminal: sign in with a short code, manage API keys, and connect coding tools to private inference on X Layer.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": ["sdk"],
+  "bin": { "zlayer": "dist/cli.js" },
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=22.12" },
+  "homepage": "https://docs.zlayer.run",
+  "repository": { "type": "git", "url": "git+https://github.com/zlayerprotocol/zlayer-cli.git" },
+  "bugs": "https://github.com/zlayerprotocol/zlayer-cli/issues",
+  "keywords": ["zerolayer", "llm", "inference", "openai-compatible", "cli", "x-layer"],
+  "scripts": {
+    "build": "npm run build -w zlayer-sdk && tsc -p tsconfig.build.json && chmod +x dist/cli.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build",
+    "prepublishOnly": "npm run check"
+  },
+  "dependencies": { "zlayer-sdk": "0.1.0" },
+  "devDependencies": { "@types/node": "^24.19.5", "typescript": "^5.9.3", "vitest": "^5.1.2" }
+}
